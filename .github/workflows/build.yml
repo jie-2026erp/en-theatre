@@ -1,0 +1,37 @@
+name: build-apk
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Assemble debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename output
+        run: cp app/build/outputs/apk/debug/app-debug.apk EnglishTheatre.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1
+          name: 英语剧场 APK v1
+          body: 英语对话剧场 Android 安装包（套壳 WebView + 原生语音朗读）
+          files: EnglishTheatre.apk
