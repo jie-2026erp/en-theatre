@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>英语对话剧场 · 四年死磕计划</title>
+<style>
+:root{
+  --bg:#0f1220; --bg2:#151a2d; --card:#1a2036; --line:#2a3350;
+  --ink:#eef1f8; --sub:#98a2be; --brand:#5b8cff; --brand2:#9b6bff;
+  --ok:#22c55e; --warn:#f59e0b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ===== 顶栏 ===== */
+.top{position:sticky;top:0;z-index:30;background:rgba(15,18,32,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:10px 16px 8px}
+.row1{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:11px;flex:none;background:linear-gradient(135deg,#5b8cff,#9b6bff);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 16px rgba(91,140,255,.35)}
+.ttl{flex:1;min-width:0}
+.ttl h1{margin:0;font-size:16px;font-weight:700}
+.ttl p{margin:0;font-size:11px;color:var(--sub)}
+.miniP{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.levels{display:flex;gap:6px;overflow-x:auto;padding:9px 0 3px;scrollbar-width:none}
+.levels::-webkit-scrollbar{display:none}
+.lv{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:#aab4cd;background:#161c30;white-space:nowrap}
+.lv.on{background:linear-gradient(135deg,#5b8cff,#9b6bff);border-color:transparent;color:#fff;font-weight:700}
+.lv i{font-style:normal;opacity:.75;font-size:11px}
+
+.wrap{max-width:820px;margin:0 auto;padding:14px 16px 90px}
+
+/* ===== 集列表 ===== */
+.epCard{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;cursor:pointer;transition:.16s}
+.epCard:active{transform:scale(.99);border-color:#3c4a75}
+.epNo{width:44px;height:44px;border-radius:13px;flex:none;background:#232b46;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#a9b8dd;line-height:1.1}
+.epNo span{font-size:9px;font-weight:500;color:#6f7da3}
+.epMid{flex:1;min-width:0}
+.epTitle{font-size:15.5px;font-weight:700;margin-bottom:2px}
+.epSub{font-size:12px;color:var(--sub);line-height:1.5}
+.epMeta{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pill{font-size:10.5px;padding:2px 8px;border-radius:999px;background:#232b46;color:#9fb0d6}
+.pill.done{background:rgba(34,197,94,.16);color:#5ce28e}
+.bar{height:4px;border-radius:3px;background:#252d49;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#5b8cff,#9b6bff)}
+.epRight{flex:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;padding-top:2px}
+
+/* ===== 剧场 ===== */
+.cine{background:#0b0e1a;border:1px solid var(--line);border-radius:18px;padding:18px 16px 8px;margin-bottom:14px}
+.cineTop{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub);margin-bottom:12px}
+.cineTop .dot{width:7px;height:7px;border-radius:50%;background:#ef4444}
+.cineTop .nm{margin-left:auto}
+.subs{min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.subRow{transition:.25s;opacity:.32;filter:blur(1px)}
+.subRow.cur{opacity:1;filter:none}
+.subEn{font-size:19px;font-weight:600;line-height:1.45;color:#f3f6ff}
+.subEn.curBig{font-size:25px;color:#fff}
+.subZh{font-size:13px;color:#8fa3c9}
+.subRow.cur .subZh{font-size:14.5px;color:#c8d6f0}
+.cineCtl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #1d2438}
+.cBtn{padding:9px 14px;border-radius:11px;background:#1c2338;font-size:13px;color:#cfd9ef}
+.cBtn.pri{background:linear-gradient(135deg,#5b8cff,#9b6bff);color:#fff;font-weight:700}
+.cBtn.off{color:#7b86a3}
+.seg{display:flex;background:#161c2e;border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:5px 9px;border-radius:8px;font-size:11.5px;color:#8f9cba}
+.seg button.on{background:#2b3450;color:#fff;font-weight:600}
+
+/* ===== 精听卡 ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.roleLine{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.role{font-size:11px;padding:3px 9px;border-radius:999px;font-weight:700;background:rgba(91,140,255,.16);color:#8fb0ff}
+.cnt{margin-left:auto;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.en{font-size:25px;font-weight:600;line-height:1.4;margin:0 0 4px;color:#f2f5ff}
+.zh{font-size:15px;color:#a9b6d2;margin:6px 0 0}
+.tipBox{margin-top:14px;background:#131a2c;border:1px dashed #33436e;border-radius:12px;padding:11px 13px}
+.tipBox .tt{font-size:10.5px;color:#8fb0ff;font-weight:800;letter-spacing:1px;margin-bottom:5px}
+.tipBox p{margin:0;font-size:13.5px;color:#c3cee5;line-height:1.75}
+.tipBox em{font-style:normal;color:#fbbf24;font-weight:700}
+.shadowTip{margin-top:12px;display:none;align-items:center;gap:9px;background:rgba(34,197,94,.13);border-radius:11px;padding:10px 12px;color:#6bdb99;font-size:12.5px;font-weight:600}
+.shadowTip.on{display:flex}
+.beat{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:bt 1.1s infinite}
+@keyframes bt{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act{padding:10px 14px;border-radius:11px;font-size:13.5px;font-weight:600;background:#232b46;color:#cfd9ef}
+.act.pri{background:linear-gradient(135deg,#5b8cff,#9b6bff);color:#fff}
+.act.ok{background:rgba(34,197,94,.16);color:#6bdb99}
+.act.rec{background:#3a2a15;color:#fbbf24}
+.navRow{display:flex;gap:9px;margin-top:14px}
+.navRow button{flex:1;padding:11px;border-radius:11px;background:#1c2338;font-size:13.5px;font-weight:600;color:#cfd9ef}
+
+/* ===== 词卡 ===== */
+.vTop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.vNum{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.wordBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 18px;text-align:center}
+.word{font-size:30px;font-weight:700;letter-spacing:-.3px}
+.ph{font-size:13px;color:#8b98b6;margin-top:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.opt{padding:14px 10px;border-radius:12px;background:#232b46;font-size:14px;color:#d3dcef;text-align:center}
+.opt.right{background:rgba(34,197,94,.2);color:#7ef0a8;font-weight:700}
+.opt.wrong{background:rgba(239,68,68,.18);color:#ff9b9b}
+
+/* ===== 通用 ===== */
+.h2{font-size:13px;color:var(--sub);margin:18px 0 9px;font-weight:700;letter-spacing:.5px}
+.note{background:#141a2c;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:12.5px;color:#a6b3cf;line-height:1.75}
+.note b{color:#dfe7f8}
+.road{margin-top:10px}
+.roadRow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #1d2438;font-size:12.5px}
+.roadRow:last-child{border-bottom:none}
+.roadRow .y{width:64px;flex:none;color:#8fb0ff;font-weight:700}
+.roadRow .d{color:#a6b3cf}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(10px);background:rgba(30,38,60,.96);color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;z-index:70;opacity:0;pointer-events:none;transition:.22s;max-width:86vw;text-align:center;border:1px solid #3a476b}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(18,23,40,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
+.bbMid{flex:1;min-width:0}
+.bb1{font-size:12px;font-weight:700}
+.bb2{font-size:10.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbBtn{width:50px;height:50px;border-radius:50%;flex:none;background:linear-gradient(135deg,#5b8cff,#9b6bff);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(91,140,255,.4)}
+.bbBtn.stop{background:#ef4444;box-shadow:0 8px 20px rgba(239,68,68,.35)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row1">
+    <div class="logo">🎬</div>
+    <div class="ttl">
+      <h1>英语对话剧场</h1>
+      <p>整集连着听 · 一句英文一句中文 · 每句都拆给你听</p>
+    </div>
+    <div class="miniP" id="topPct">0%</div>
+  </div>
+  <div class="levels" id="levels"></div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<div class="bottombar" id="bar" style="display:none">
+  <div class="bbMid">
+    <div class="bb1" id="bb1">—</div>
+    <div class="bb2" id="bb2">—</div>
+  </div>
+  <button class="bbBtn" id="bbBtn">▶</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EPISODES = [
+{
+  id:"l1e1", lv:"L1", n:1, title:"落地里斯本", sub:"机场打车到公寓 · 房东带你进屋 · 钥匙、Wi-Fi、超市",
+  cast:"Ana（房东）· Tom（你）",
+  lines:[
+    {s:"Ana", en:"Hi! You must be Tom. I'm Ana — I live downstairs.", zh:"嗨！你一定是 Tom 吧。我是 Ana，我住楼下。", tip:"must be 表示推测「一定是」。I'm Ana 后面停顿一下再说住哪儿，是口语自然的节奏。"},
+    {s:"Tom", en:"Hi Ana, nice to meet you. Sorry, my flight was late.", zh:"你好 Ana，很高兴认识你。抱歉，我的航班晚点了。", tip:"nice to meet you 是初次见面标准句。说自己的航班晚点用过去式 was late。"},
+    {s:"Ana", en:"No problem at all. Was it a long flight?", zh:"完全没问题。飞了很久吗？", tip:"No problem at all 比 no problem 更热情。Was it… 问刚发生的事，用过去式。"},
+    {s:"Tom", en:"About four hours. I'm a bit tired, to be honest.", zh:"大概四个小时。说实话有点累。", tip:"to be honest 放句尾 = 说实话。它同时给你两秒想词的时间，很实用。"},
+    {s:"Ana", en:"Of course. Let me show you the flat.", zh:"当然。我带你看看房子。", tip:"Let me + 动词 = 我来做…。flat 是英式「公寓」，美式说 apartment。"},
+    {s:"Ana", en:"This is the kitchen. The kettle is here, and the fridge is the big white one.", zh:"这是厨房。水壶在这儿，冰箱是那个白色的大柜子。", tip:"现场指东西就用 this is / that's。the big white one 用 one 代替 fridge，避免重复。"},
+    {s:"Tom", en:"Great. Is there a supermarket near here?", zh:"太好了。这附近有超市吗？", tip:"near here = 这附近，口语也说 round here。问路先问有没有，再问怎么走。"},
+    {s:"Ana", en:"Yes, just around the corner, next to the pharmacy.", zh:"有，就在拐角，药店旁边。", tip:"around the corner 拐角处；next to 在…旁边。听到 just 就是很近。"},
+    {s:"Tom", en:"Perfect. I need water and something to eat.", zh:"正好。我要买水和吃的。", tip:"something to eat 是最省事的说法，不用背具体食物名词。"},
+    {s:"Ana", en:"There's a small shop on the corner that's open until midnight.", zh:"拐角有家小店，开到半夜。", tip:"There's… that's… 两个从句叠着说，是口语常态，不必翻译成完整中文。"},
+    {s:"Tom", en:"Good to know. And how do I get to the old town?", zh:"记下了。那去老城怎么走？", tip:"Good to know = 这信息有用。how do I get to 是问路万能模板。"},
+    {s:"Ana", en:"Take the number 15 tram. It stops right outside.", zh:"坐 15 路电车，就在门外停。", tip:"Take the number 15 tram，number 不能省。right outside = 就在外面。"},
+    {s:"Tom", en:"Do I need to buy a ticket first?", zh:"要先买票吗？", tip:"Do I need to… 问「我需要…吗」，旅行里用得最多。first 放句尾 = 先。"},
+    {s:"Ana", en:"You can tap your card on the machine. It's cheaper than cash.", zh:"可以直接在机器上刷卡，比现金便宜。", tip:"tap 指「贴一下刷卡」，欧洲现在都这么刷。cheaper than cash 比较级 + than。"},
+    {s:"Tom", en:"And the key?", zh:"钥匙呢？", tip:"只问关键名词就行。口语里省略主语谓语是常态，不是语法错。"},
+    {s:"Ana", en:"Here's the key. The door sticks a bit, so push it hard.", zh:"钥匙给你。门有点卡，推的时候用点力。", tip:"sticks 指「卡住」，很地道的动词。push it hard 代词放中间。"},
+    {s:"Tom", en:"Push hard, got it.", zh:"用力推，记住了。", tip:"got it = 明白了，最常用的口头确认。"},
+    {s:"Ana", en:"If you need anything, just knock. I'm usually home in the evening.", zh:"有事就敲门，我一般晚上在家。", tip:"If you need anything 是万能客套句，后面跟 just + 动词。usually 表习惯。"},
+    {s:"Tom", en:"Thanks, Ana. You're very kind.", zh:"谢谢 Ana，你人真好。", tip:"You're very kind 是接受帮助后的标准回应，比 thank you 更有温度。"},
+    {s:"Ana", en:"Oh, one more thing. The Wi-Fi password is on the card by the fridge.", zh:"哦还有一件事。Wi-Fi 密码在冰箱旁边的卡片上。", tip:"one more thing 用来补一句，日常对话过渡语第一名。by the fridge 在冰箱旁。"},
+    {s:"Tom", en:"The card by the fridge. Thanks.", zh:"冰箱旁边的卡片，谢谢。", tip:"复述对方的关键信息，是确认听对的最好方式，也帮自己记住。"},
+    {s:"Ana", en:"And don't put paper in the toilet — the pipes are old.", zh:"还有，别往马桶里扔纸，管道老化了。", tip:"don't + 动词是提醒不是命令，语气很软。the pipes are old 在解释原因。"},
+    {s:"Tom", en:"I'll remember that.", zh:"我记住了。", tip:"I'll remember that 比 I know 客气得多，适合接提醒。"},
+    {s:"Ana", en:"Right, I'll let you rest. See you tomorrow.", zh:"好，那你先休息，明天见。", tip:"I'll let you rest = 我就不打扰你休息了，结束对话很自然。"},
+    {s:"Tom", en:"See you. Thanks again!", zh:"再见，再次感谢！", tip:"Thanks again 是告别时再谢一次，很地道。"}
+  ]
+},
+{
+  id:"l1e2", lv:"L1", n:2, title:"超市 · 买电话卡", sub:"问货架、办 SIM 卡、刷卡结账",
+  cast:"Carla（店员）· Tom（你）",
+  lines:[
+    {s:"Carla", en:"Hi, can I help you find anything?", zh:"你好，需要我帮你找什么吗？", tip:"店员标准开场，find 是关键动词。答 No, thanks 或 Yes, I'm looking for…"},
+    {s:"Tom", en:"Yes, I'm looking for a SIM card for my phone.", zh:"是，我在找手机用的 SIM 卡。", tip:"I'm looking for = 我在找，比 I want 更自然。SIM 读 /sɪm/，不拼字母。"},
+    {s:"Carla", en:"Are you staying long?", zh:"你待得久吗？", tip:"问停留时长，回答 Two weeks / Just a few days 就够。"},
+    {s:"Tom", en:"Two weeks. I need data, not many calls.", zh:"两周。我要流量，不太打电话。", tip:"data 流量，重音在前。not many calls 直接说需求，省得对方推贵套餐。"},
+    {s:"Carla", en:"This one gives you 20 gigabytes for fifteen euros.", zh:"这个 15 欧给 20G。", tip:"gives you 20 gigabytes = 给你 20G。数字最容易漏，抓住 euro 和 gigabyte 就能判断。"},
+    {s:"Tom", en:"That's fine. Does it work straight away?", zh:"可以。马上就能用吗？", tip:"straight away = 立刻，英式高频。work 在这里指「能用」。"},
+    {s:"Carla", en:"You just put it in and restart the phone.", zh:"插进去重启手机就行。", tip:"just + 动词 = 只要…就行。put it in 代词必须放中间。"},
+    {s:"Tom", en:"And I need to show my passport?", zh:"还要出示护照吗？", tip:"And 开头是口头续问，不算语法错。show my passport 出示护照。"},
+    {s:"Carla", en:"Yes, we have to register it. It's the law here.", zh:"要，必须登记，这是这边的法律。", tip:"have to 表示规定要求。It's the law 说明不是针对你，听懂就不用紧张。"},
+    {s:"Tom", en:"No problem. Here it is.", zh:"没问题，给你。", tip:"Here it is 递东西，和 Here you are 一样用。"},
+    {s:"Carla", en:"Thanks. One minute… all done.", zh:"谢谢。稍等一下…好了。", tip:"One minute 是「马上」，不是真的 60 秒。all done = 完成了。"},
+    {s:"Tom", en:"Great. Now, where's the water?", zh:"好。那水在哪儿？", tip:"where's 是 where is 的口语缩写，几乎没有例外。"},
+    {s:"Carla", en:"Third aisle, on the left. And the bread is near the checkout.", zh:"第三排货架，左手边。面包在收银台附近。", tip:"aisle 货架通道，读 /aɪl/，s 不发音。checkout 收银台。"},
+    {s:"Tom", en:"Thanks. Do you take cards?", zh:"谢谢。你们能刷卡吗？", tip:"Do you take cards 里 take 是「收」。也可以问 Can I pay by card?"},
+    {s:"Carla", en:"Yes, but not under five euros.", zh:"能，但五欧以下不行。", tip:"under five euros 五欧以下。but not 是委婉的限制。"},
+    {s:"Tom", en:"Good to know. I'll take these too.", zh:"知道了。这些我也要。", tip:"I'll take these 购物万能句，指着东西说就行。"},
+    {s:"Carla", en:"Anything else?", zh:"还要别的吗？", tip:"商店、餐厅反复出现，等于「还要吗」。答 No, thanks 或 That's all。"},
+    {s:"Tom", en:"No, that's all.", zh:"不用了，就这些。", tip:"That's all 是最简的「就这些」。"},
+    {s:"Carla", en:"That's twelve fifty. Do you need a bag?", zh:"一共 12 块 5。要袋子吗？", tip:"twelve fifty 指 12.50，欧洲报价常省货币单位。袋子很多地方收费。"},
+    {s:"Tom", en:"No, I've got my own.", zh:"不用，我自己带了。", tip:"I've got my own = 我自己有，own 强调「自己的」。"},
+    {s:"Carla", en:"Perfect. Here's your receipt.", zh:"好。这是你的小票。", tip:"receipt 收据，p 不发音，读 /rɪˈsiːt/，听力最坑的词之一。"},
+    {s:"Tom", en:"Thanks a lot. Have a good evening.", zh:"多谢，晚上愉快。", tip:"Have a good evening 是离开店铺最自然的告别，按时间换成 day / night。"},
+    {s:"Carla", en:"You too. Bye!", zh:"你也是，拜！", tip:"You too 是回应祝福的固定说法，别用 same to you（听起来有点冲）。"}
+  ]
+},
+{
+  id:"l1e3", lv:"L1", n:3, title:"咖啡馆 · 认识邻居", sub:"拼桌聊天 · 问市集 · 本地吃饭时间",
+  cast:"Marta（邻居）· Tom（你）",
+  lines:[
+    {s:"Marta", en:"Excuse me, is this seat free?", zh:"打扰一下，这个位子有人吗？", tip:"seat free 问座位空不空，free 这里是「空着」。"},
+    {s:"Tom", en:"Yes, go ahead.", zh:"空着，你坐。", tip:"go ahead = 你请，让位、让路、让对方先说都用它。"},
+    {s:"Marta", en:"Thanks. It's busy today, isn't it?", zh:"谢谢。今天人挺多，对吧？", tip:"isn't it 是拉近距离的反问，不用回答 yes/no，附和一句就好。"},
+    {s:"Tom", en:"Very. Is it always like this on Saturdays?", zh:"是挺多。周六都这样吗？", tip:"Very 是 very busy 的省略。always like this = 一直这样。"},
+    {s:"Marta", en:"Pretty much. The market brings everyone in.", zh:"差不多。市集把人都招来了。", tip:"Pretty much = 差不多，口语高频。bring in 吸引进来。"},
+    {s:"Tom", en:"Oh, there's a market? Where?", zh:"哦，有市集？在哪儿？", tip:"there's a market 引出新信息，语气上扬表示惊讶。"},
+    {s:"Marta", en:"In the square, behind the church. Until two o'clock.", zh:"在广场，教堂后面，开到两点。", tip:"behind the church 教堂后面。Until two 省略了主语动词，口语常见。"},
+    {s:"Tom", en:"I'll have a look. What's good there?", zh:"我去看看。那儿什么好？", tip:"have a look = 去看一眼。What's good there 问推荐。"},
+    {s:"Marta", en:"The cheese is amazing. And the olives.", zh:"奶酪很棒。橄榄也是。", tip:"amazing 是最好用的夸赞词。And the olives 省略谓语。"},
+    {s:"Tom", en:"Sounds good. I'll go after this.", zh:"听起来不错。我喝完这杯就去。", tip:"Sounds good 表示接受建议。after this = 这之后。"},
+    {s:"Marta", en:"Are you here on holiday?", zh:"你是来度假的吗？", tip:"on holiday 度假（英式），美式说 on vacation。"},
+    {s:"Tom", en:"Yes, two weeks. First time in Portugal.", zh:"是，两周。第一次来葡萄牙。", tip:"First time in + 国家，口语常省略 It's my。"},
+    {s:"Marta", en:"Nice. How do you like it so far?", zh:"不错。到现在感觉怎么样？", tip:"问初步印象的标准句，so far = 到目前为止。"},
+    {s:"Tom", en:"Honestly, I love it. People are friendly.", zh:"说实话我很喜欢。人很友善。", tip:"Honestly 放句首 = 老实说。friendly 形容人友善。"},
+    {s:"Marta", en:"Wait until you try the food.", zh:"等你尝了吃的再说。", tip:"Wait until = 等到…，暗示后面更精彩。"},
+    {s:"Tom", en:"Any tips for a first-timer?", zh:"对第一次来的人有什么建议？", tip:"Any tips 问建议最省事。first-timer 第一次来的人。"},
+    {s:"Marta", en:"Don't eat before eight. Nobody does.", zh:"别八点前吃饭，没人那么早吃。", tip:"Nobody does 里的 does 代替前面整句，口语常用。"},
+    {s:"Tom", en:"Eight in the evening? That's late.", zh:"晚上八点？那挺晚。", tip:"说 in the evening 明确是晚上，避免和早上混淆。"},
+    {s:"Marta", en:"Welcome to Portugal.", zh:"这就是葡萄牙。", tip:"句面是欢迎，实际带玩笑口吻，意思是入乡随俗吧。"},
+    {s:"Tom", en:"Noted. I'll save my appetite.", zh:"记下了。我留着肚子。", tip:"Noted = 我记下了，很简洁。save my appetite 留胃口。"},
+    {s:"Marta", en:"And say yes to the free bread. It's not free, by the way.", zh:"还有，免费面包可以要。不过顺便说，它不是真的免费。", tip:"say yes to = 接受。by the way 顺便说，用来补充提醒。"},
+    {s:"Tom", en:"Ah, that's the trick. Thanks for the warning.", zh:"原来门道在这儿。谢谢提醒。", tip:"that's the trick = 原来关键在这。warning 提醒。"},
+    {s:"Marta", en:"Ha! You learn fast. I'm Marta, by the way.", zh:"哈！学得快。顺便说，我叫 Marta。", tip:"I'm …, by the way 是最自然的插入式自我介绍。"},
+    {s:"Tom", en:"Tom. Nice to meet you, Marta.", zh:"我叫 Tom。很高兴认识你，Marta。", tip:"只报名字就够。对方说 nice to meet you，一定要回一句。"},
+    {s:"Marta", en:"Enjoy your trip, Tom. See you around.", zh:"旅途愉快 Tom，回头见。", tip:"See you around = 回头见，邻居之间常说。"}
+  ]
+},
+{
+  id:"l2e1", lv:"L2", n:1, title:"租车 · 高速 · 停车", sub:"驾照、全险、加油、过路费、蓝色车位",
+  cast:"Rui（租车行）· Tom（你）",
+  lines:[
+    {s:"Rui", en:"Good morning. Do you have a booking?", zh:"早上好，有预订吗？", tip:"booking 是英式「预订」，美式 reservation。答 Yes, under + 姓。"},
+    {s:"Tom", en:"Yes, under Wang. A small car for four days.", zh:"有，姓王。一辆小车，四天。", tip:"under Wang = 用王这个名字订的。说车和天数，一句话交代需求。"},
+    {s:"Rui", en:"Perfect. Can I see your licence and your passport?", zh:"好。可以看你的驾照和护照吗？", tip:"licence 英式拼法（美式 license），读 /ˈlaɪsns/，c 不发音。"},
+    {s:"Tom", en:"Here they are. Is my Chinese licence okay?", zh:"给你。我的中国驾照可以吗？", tip:"Here they are 递多件东西，单件用 Here it is。"},
+    {s:"Rui", en:"You'll need the international permit as well.", zh:"你还需要国际驾照一起用。", tip:"as well = 也要，放句尾。permit 许可证。"},
+    {s:"Tom", en:"I have it here. It came with the translation.", zh:"在这儿，还带了翻译件。", tip:"came with = 随附，一起给的。翻译件说 translation。"},
+    {s:"Rui", en:"Great. Now, insurance — full cover or basic?", zh:"好。保险，全险还是基本险？", tip:"二选一问题，听到 or 就只要回答其中一个。full cover 全险。"},
+    {s:"Tom", en:"Full cover, please. I don't want any surprises.", zh:"全险。我不想有任何意外。", tip:"surprises 这里指「意外支出」，是很地道的说法。"},
+    {s:"Rui", en:"Wise. The excess is zero then. Sign here.", zh:"明智。那免赔额就是零。签这儿。", tip:"excess 是保险里的「免赔额」，欧洲租车必听词。"},
+    {s:"Tom", en:"Where do I return the car?", zh:"车在哪儿还？", tip:"return the car 还车。也可以说 drop it off。"},
+    {s:"Rui", en:"Same car park at the airport. Level two.", zh:"机场同一个停车场，二层。", tip:"car park 停车场（英式），美式 parking lot。Level two = 二楼。"},
+    {s:"Tom", en:"And the fuel policy?", zh:"油怎么算？", tip:"fuel policy 是租车固定词，意思是加满还还是买一箱油。"},
+    {s:"Rui", en:"Return it full. There's a station just before the airport.", zh:"加满还回来。机场前面就有加油站。", tip:"return it full = 加满还。station 在这里指加油站。"},
+    {s:"Tom", en:"Understood. Does it have a motorway tag?", zh:"明白。车上有高速收费贴吗？", tip:"motorway 高速（英式），美式 highway / freeway。tag 是自动扣费贴。"},
+    {s:"Rui", en:"Yes, the tag is on the windscreen. Tolls are charged later.", zh:"有，贴在挡风玻璃上。过路费之后扣。", tip:"windscreen 挡风玻璃（英式）。tolls 过路费。"},
+    {s:"Tom", en:"So I just drive through the orange lane?", zh:"那我直接走橙色通道？", tip:"drive through = 直接开过去。lane 车道。"},
+    {s:"Rui", en:"Exactly. Don't stop, just slow down.", zh:"对。别停，减速就行。", tip:"Exactly 表示「正是」，比 yes 更肯定。"},
+    {s:"Tom", en:"One more thing — where can I park in the old town?", zh:"还有一件事，老城哪儿能停车？", tip:"park 当动词是「停车」，当名词是公园，靠上下文区分。"},
+    {s:"Rui", en:"Only in the blue zones, and pay at the machine.", zh:"只能停蓝色区域，在机器上付费。", tip:"blue zone 是欧洲常见的收费停车区，地上画蓝线。"},
+    {s:"Tom", en:"And if I get a fine?", zh:"要是被罚款了呢？", tip:"fine 这里是名词「罚款」。get a fine = 被罚。"},
+    {s:"Rui", en:"Pay within fifteen days and it's half price.", zh:"十五天内交就只要一半。", tip:"within = 在…之内。half price 半价。"},
+    {s:"Tom", en:"Good to know. Thanks, Rui.", zh:"记下了。谢谢 Rui。", tip:"Good to know 是收下信息最自然的反应。"},
+    {s:"Rui", en:"Drive safe. The roads here are narrow.", zh:"开慢点。这边路很窄。", tip:"Drive safe 是送人上路的固定祝福，别说 drive safely 那么正式。"}
+  ]
+},
+{
+  id:"l2e2", lv:"L2", n:2, title:"药房 · 诊所", sub:"说症状、问副作用、直接挂号",
+  cast:"Sofia（药剂师）· Tom（你）",
+  lines:[
+    {s:"Sofia", en:"Good afternoon. How can I help?", zh:"下午好，需要什么？", tip:"How can I help 是服务业最万能的开口，后面直接说症状。"},
+    {s:"Tom", en:"I've had a headache since yesterday. Do you have anything?", zh:"我从昨天开始头疼。有药吗？", tip:"I've had… since… 是描述持续症状的标准句型。have anything 问有没有药。"},
+    {s:"Sofia", en:"Any allergies? And are you taking other medicine?", zh:"有过敏吗？还在吃别的药吗？", tip:"这两句问诊必问，听懂 allergy 和 medicine 就够。"},
+    {s:"Tom", en:"No allergies. Just vitamins.", zh:"不过敏。只吃维生素。", tip:"Just + 名词 = 只有…，回答简洁有力。"},
+    {s:"Sofia", en:"This works well. One tablet, up to three times a day.", zh:"这个效果好。一次一片，一天最多三次。", tip:"up to = 最多。这句话是剂量关键，听清次数。"},
+    {s:"Tom", en:"Will it make me sleepy?", zh:"会让我犯困吗？", tip:"make me + 形容词，描述药效的标准句式。开车必问。"},
+    {s:"Sofia", en:"Slightly. Don't drive after the first dose.", zh:"有一点。第一剂之后别开车。", tip:"dose 一次剂量。Slightly 比 a little 更正式。"},
+    {s:"Tom", en:"How much is it?", zh:"多少钱？", tip:"问价最短句。药店、商店通用。"},
+    {s:"Sofia", en:"Six forty. Would you like a receipt for insurance?", zh:"6 块 4。要保险报销用的收据吗？", tip:"for insurance 说明用途，听懂 insurance 就知道是报销。"},
+    {s:"Tom", en:"Yes please. And where's the nearest clinic?", zh:"要。最近的诊所在哪儿？", tip:"clinic 诊所，比 hospital 轻。问最近用 nearest。"},
+    {s:"Sofia", en:"Two streets up, on the right. They take walk-ins until six.", zh:"往前两条街，右手边。六点前可以直接去。", tip:"walk-in 是「不用预约直接看」，这个词在欧洲医疗里很常用。"},
+    {s:"Tom", en:"Do I need an appointment?", zh:"需要预约吗？", tip:"appointment 预约，读 /əˈpɔɪntmənt/。make an appointment 是约。"},
+    {s:"Sofia", en:"Not for a walk-in. Bring your passport.", zh:"直接去就不用。带上护照。", tip:"Not for… 是省略回答，等于「那种情况不用」。"},
+    {s:"Tom", en:"Thanks. One last thing — this is for my stomach, right?", zh:"谢谢。最后一个，这是治胃的吧？", tip:"One last thing 收尾提问，很适合在离开前补问题。"},
+    {s:"Sofia", en:"Ah, that's different. Take it after meals, not on an empty stomach.", zh:"哦，那不一样。饭后吃，别空腹。", tip:"on an empty stomach 空腹，固定搭配，听懂它就知道怎么吃。"},
+    {s:"Tom", en:"Got it. After meals.", zh:"明白，饭后。", tip:"复述关键词确认，最稳。"},
+    {s:"Sofia", en:"If it's still bad in three days, see a doctor.", zh:"三天还不好就去看医生。", tip:"still bad = 还是不好。see a doctor 看医生，不用 go to hospital。"},
+    {s:"Tom", en:"I will. You've been very helpful.", zh:"我会的。你帮了很大忙。", tip:"You've been very helpful 是接受服务后最得体的感谢。"},
+    {s:"Sofia", en:"Take care. And drink water — it's hot out there.", zh:"保重。多喝水，外面很热。", tip:"Take care 既当「保重」也当「小心」，告别常用。"}
+  ]
+},
+{
+  id:"l3e1", lv:"L3", n:1, title:"同事晚餐 · 送别局", sub:"英式俚语、暗示、临时约人，语速接近真人",
+  cast:"Ines（同事）· Tom（你）",
+  lines:[
+    {s:"Ines", en:"So how's the new flat working out?", zh:"新房子住得怎么样？", tip:"working out 在这里是「进展如何」，不是健身。听出 how's … working out 就是问情况。"},
+    {s:"Tom", en:"Honestly, better than I expected. The neighbours are sound.", zh:"说实话比我想的好。邻居挺靠谱。", tip:"sound 是英式俚语，形容词意思是「靠谱、不错」，不是声音。"},
+    {s:"Ines", en:"Lucky you. Mine keeps playing music till midnight.", zh:"你运气好。我那位放到半夜。", tip:"Lucky you = 你真走运，带点羡慕。keeps + 动词ing = 一直…"},
+    {s:"Tom", en:"Ouch. Have you said anything?", zh:"哎。你跟他说过吗？", tip:"Ouch 表示同情。said anything 是 ask 的委婉版。"},
+    {s:"Ines", en:"I dropped a hint, but he didn't bite.", zh:"我暗示过，但他没接。", tip:"drop a hint 暗示；didn't bite 没上钩。两个都是高频短语。"},
+    {s:"Tom", en:"Maybe just knock and ask. Most people are fine about it.", zh:"直接敲门问吧，多数人好说话。", tip:"be fine about it = 不介意，比 don't mind 更口语。"},
+    {s:"Ines", en:"Fair enough. Anyway — are you coming Friday?", zh:"行吧。对了，周五你来吗？", tip:"Fair enough = 有道理/行吧。Anyway 用来换话题。"},
+    {s:"Tom", en:"What's Friday?", zh:"周五什么事？", tip:"只问关键词，省略完整句，口语常态。"},
+    {s:"Ines", en:"Rui's leaving do. Drinks after work, somewhere in town.", zh:"Rui 的送别局。下班后喝一杯，城里某处。", tip:"leaving do 是英式「送别聚会」，do 在这里是 party。"},
+    {s:"Tom", en:"Count me in. What should I bring?", zh:"算我一个。要带什么？", tip:"Count me in = 算我一份，答应邀约的标准句。"},
+    {s:"Ines", en:"Just yourself. Oh, and cash — the card machine is usually broken.", zh:"你自己就行。哦，带点现金，那家刷卡机老坏。", tip:"Just yourself = 人来就行。broken 指设备坏了。"},
+    {s:"Tom", en:"Noted. What time does it start?", zh:"记下了。几点开始？", tip:"start 用 does 提问，因为 it 是第三人称。"},
+    {s:"Ines", en:"Seven-ish. People show up late anyway.", zh:"七点左右。反正大家都晚到。", tip:"-ish 是「左右」的口语后缀，时间后面加它特别自然。show up 到场。"},
+    {s:"Tom", en:"I'll be there by eight. Is it far from the office?", zh:"我八点到。离公司远吗？", tip:"by + 时间 = 不迟于…。far from 离…远。"},
+    {s:"Ines", en:"Ten minutes on foot. I'll send you the pin.", zh:"走路十分钟。我把定位发你。", tip:"pin 指地图定位点。on foot 步行。"},
+    {s:"Tom", en:"Perfect. See you Friday.", zh:"好极了。周五见。", tip:"See you + 时间，约定后最简告别。"}
+  ]
+},
+/*EP_MORE*/
+];
+
+const VOCAB = [
+{lv:"L1", w:"departure", ph:"/dɪˈpɑːtʃə/", zh:"出发、起飞"},
+{lv:"L1", w:"arrival", ph:"/əˈraɪvəl/", zh:"到达"},
+{lv:"L1", w:"boarding pass", ph:"/ˈbɔːdɪŋ pɑːs/", zh:"登机牌"},
+{lv:"L1", w:"passport", ph:"/ˈpɑːspɔːt/", zh:"护照"},
+{lv:"L1", w:"luggage", ph:"/ˈlʌɡɪdʒ/", zh:"行李"},
+{lv:"L1", w:"suitcase", ph:"/ˈsuːtkeɪs/", zh:"行李箱"},
+{lv:"L1", w:"backpack", ph:"/ˈbækpæk/", zh:"背包"},
+{lv:"L1", w:"gate", ph:"/ɡeɪt/", zh:"登机口"},
+{lv:"L1", w:"delay", ph:"/dɪˈleɪ/", zh:"延误"},
+{lv:"L1", w:"transfer", ph:"/ˈtrænsfɜː/", zh:"转机、换乘"},
+{lv:"L1", w:"customs", ph:"/ˈkʌstəmz/", zh:"海关"},
+{lv:"L1", w:"baggage claim", ph:"/ˈbæɡɪdʒ kleɪm/", zh:"行李提取处"},
+{lv:"L1", w:"taxi rank", ph:"/ˈtæksi ræŋk/", zh:"出租车候车点"},
+{lv:"L1", w:"fare", ph:"/feə/", zh:"车费"},
+{lv:"L1", w:"tip", ph:"/tɪp/", zh:"小费"},
+{lv:"L1", w:"receipt", ph:"/rɪˈsiːt/", zh:"收据"},
+{lv:"L1", w:"change", ph:"/tʃeɪndʒ/", zh:"零钱"},
+{lv:"L1", w:"cash", ph:"/kæʃ/", zh:"现金"},
+{lv:"L1", w:"queue", ph:"/kjuː/", zh:"排队"},
+{lv:"L1", w:"lift", ph:"/lɪft/", zh:"电梯"},
+{lv:"L1", w:"stairs", ph:"/steəz/", zh:"楼梯"},
+{lv:"L1", w:"key card", ph:"/ˈkiː kɑːd/", zh:"房卡"},
+{lv:"L1", w:"check-out", ph:"/ˈtʃekaʊt/", zh:"退房"},
+{lv:"L1", w:"reservation", ph:"/ˌrezəˈveɪʃn/", zh:"预订"},
+{lv:"L1", w:"available", ph:"/əˈveɪləbl/", zh:"有空的"},
+{lv:"L1", w:"single room", ph:"/ˈsɪŋɡl ruːm/", zh:"单人间"},
+{lv:"L1", w:"double room", ph:"/ˈdʌbl ruːm/", zh:"双人间"},
+{lv:"L1", w:"breakfast", ph:"/ˈbrekfəst/", zh:"早餐"},
+{lv:"L1", w:"menu", ph:"/ˈmenjuː/", zh:"菜单"},
+{lv:"L1", w:"bill", ph:"/bɪl/", zh:"账单"},
+{lv:"L1", w:"waiter", ph:"/ˈweɪtə/", zh:"服务员"},
+{lv:"L1", w:"order", ph:"/ˈɔːdə/", zh:"点单"},
+{lv:"L1", w:"dessert", ph:"/dɪˈzɜːt/", zh:"甜点"},
+{lv:"L1", w:"starter", ph:"/ˈstɑːtə/", zh:"前菜"},
+{lv:"L1", w:"main course", ph:"/meɪn kɔːs/", zh:"主菜"},
+{lv:"L1", w:"vegetarian", ph:"/ˌvedʒəˈteəriən/", zh:"素食的"},
+{lv:"L1", w:"spicy", ph:"/ˈspaɪsi/", zh:"辣的"},
+{lv:"L1", w:"still water", ph:"/stɪl ˈwɔːtə/", zh:"不带气的水"},
+{lv:"L1", w:"sparkling water", ph:"/ˈspɑːklɪŋ ˈwɔːtə/", zh:"气泡水"},
+{lv:"L1", w:"napkin", ph:"/ˈnæpkɪn/", zh:"餐巾"},
+{lv:"L1", w:"fork", ph:"/fɔːk/", zh:"叉子"},
+{lv:"L1", w:"knife", ph:"/naɪf/", zh:"刀"},
+{lv:"L1", w:"spoon", ph:"/spuːn/", zh:"勺子"},
+{lv:"L1", w:"nearest", ph:"/ˈnɪərɪst/", zh:"最近的"},
+{lv:"L1", w:"corner", ph:"/ˈkɔːnə/", zh:"拐角"},
+{lv:"L1", w:"crossing", ph:"/ˈkrɒsɪŋ/", zh:"路口、人行横道"},
+{lv:"L1", w:"straight", ph:"/streɪt/", zh:"直的"},
+{lv:"L1", w:"opposite", ph:"/ˈɒpəzɪt/", zh:"在对面"},
+{lv:"L1", w:"station", ph:"/ˈsteɪʃn/", zh:"车站"},
+{lv:"L1", w:"platform", ph:"/ˈplætfɔːm/", zh:"站台"},
+{lv:"L1", w:"ticket office", ph:"/ˈtɪkɪt ˈɒfɪs/", zh:"售票处"},
+{lv:"L1", w:"return ticket", ph:"/rɪˈtɜːn ˈtɪkɪt/", zh:"往返票"},
+{lv:"L1", w:"single", ph:"/ˈsɪŋɡl/", zh:"单程票"},
+{lv:"L1", w:"timetable", ph:"/ˈtaɪmteɪbl/", zh:"时刻表"},
+{lv:"L1", w:"pharmacy", ph:"/ˈfɑːməsi/", zh:"药店"},
+{lv:"L1", w:"clinic", ph:"/ˈklɪnɪk/", zh:"诊所"},
+{lv:"L1", w:"allergy", ph:"/ˈælədʒi/", zh:"过敏"},
+{lv:"L1", w:"prescription", ph:"/prɪˈskrɪpʃn/", zh:"处方"},
+{lv:"L1", w:"painkiller", ph:"/ˈpeɪnkɪlə/", zh:"止痛药"},
+{lv:"L1", w:"emergency", ph:"/ɪˈmɜːdʒənsi/", zh:"紧急情况"},
+{lv:"L2", w:"appointment", ph:"/əˈpɔɪntmənt/", zh:"预约"},
+{lv:"L2", w:"insurance", ph:"/ɪnˈʃʊərəns/", zh:"保险"},
+{lv:"L2", w:"policy", ph:"/ˈpɒləsi/", zh:"保单、政策"},
+{lv:"L2", w:"excess", ph:"/ɪkˈses/", zh:"免赔额"},
+{lv:"L2", w:"invoice", ph:"/ˈɪnvɔɪs/", zh:"发票"},
+{lv:"L2", w:"contract", ph:"/ˈkɒntrækt/", zh:"合同"},
+{lv:"L2", w:"signature", ph:"/ˈsɪɡnətʃə/", zh:"签名"},
+{lv:"L2", w:"deadline", ph:"/ˈdedlaɪn/", zh:"截止时间"},
+{lv:"L2", w:"schedule", ph:"/ˈʃedjuːl/", zh:"日程"},
+{lv:"L2", w:"meeting", ph:"/ˈmiːtɪŋ/", zh:"会议"},
+{lv:"L2", w:"colleague", ph:"/ˈkɒliːɡ/", zh:"同事"},
+{lv:"L2", w:"manager", ph:"/ˈmænɪdʒə/", zh:"经理"},
+{lv:"L2", w:"salary", ph:"/ˈsæləri/", zh:"工资"},
+{lv:"L2", w:"overtime", ph:"/ˈəʊvətaɪm/", zh:"加班"},
+{lv:"L2", w:"annual leave", ph:"/ˈænjuəl liːv/", zh:"年假"},
+{lv:"L2", w:"rent", ph:"/rent/", zh:"房租"},
+{lv:"L2", w:"landlord", ph:"/ˈlændlɔːd/", zh:"房东"},
+{lv:"L2", w:"deposit", ph:"/dɪˈpɒzɪt/", zh:"押金"},
+{lv:"L2", w:"utilities", ph:"/juːˈtɪlətiz/", zh:"水电煤气费"},
+{lv:"L2", w:"meter", ph:"/ˈmiːtə/", zh:"表、计价器"},
+{lv:"L2", w:"top up", ph:"/tɒp ʌp/", zh:"充值"},
+{lv:"L2", w:"account", ph:"/əˈkaʊnt/", zh:"账户"},
+{lv:"L2", w:"branch", ph:"/brɑːntʃ/", zh:"网点、分行"},
+{lv:"L2", w:"withdraw", ph:"/wɪðˈdrɔː/", zh:"取钱"},
+{lv:"L2", w:"fee", ph:"/fiː/", zh:"手续费"},
+{lv:"L2", w:"exchange rate", ph:"/ɪksˈtʃeɪndʒ reɪt/", zh:"汇率"},
+{lv:"L2", w:"identity card", ph:"/aɪˈdentəti kɑːd/", zh:"身份证"},
+{lv:"L2", w:"residence permit", ph:"/ˈrezɪdəns ˈpɜːmɪt/", zh:"居留许可"},
+{lv:"L2", w:"council", ph:"/ˈkaʊnsl/", zh:"市政厅、议会"},
+{lv:"L2", w:"paperwork", ph:"/ˈpeɪpəwɜːk/", zh:"材料、手续"},
+{lv:"L2", w:"form", ph:"/fɔːm/", zh:"表格"},
+{lv:"L2", w:"apply", ph:"/əˈplaɪ/", zh:"申请"},
+{lv:"L2", w:"approve", ph:"/əˈpruːv/", zh:"批准"},
+{lv:"L2", w:"postpone", ph:"/pəˈspəʊn/", zh:"推迟"},
+{lv:"L2", w:"cancel", ph:"/ˈkænsl/", zh:"取消"},
+{lv:"L2", w:"confirm", ph:"/kənˈfɜːm/", zh:"确认"},
+{lv:"L2", w:"vacancy", ph:"/ˈveɪkənsi/", zh:"空房、空缺"},
+{lv:"L2", w:"discount", ph:"/ˈdɪskaʊnt/", zh:"折扣"},
+{lv:"L2", w:"refund", ph:"/ˈriːfʌnd/", zh:"退款"},
+/*VOC_MORE*/
+];
+
+/*__VOCAB__*/
+
+/* =========================================================
+   状态
+   ========================================================= */
+const LS="en_theatre_v2";
+let S={ lv:"L1", ep:0, mode:"list", idx:0, rate:0.82, subs:"both", shadow:true,
+        learned:{}, vocabDone:{}, vocabIdx:0 };
+try{ const o=JSON.parse(localStorage.getItem(LS)||"{}");
+  ['lv','rate','subs','shadow','learned','vocabDone','vocabIdx'].forEach(k=>{ if(o[k]!==undefined) S[k]=o[k]; });
+}catch(e){}
+const save=()=>{ try{ localStorage.setItem(LS,JSON.stringify({lv:S.lv,rate:S.rate,subs:S.subs,shadow:S.shadow,learned:S.learned,vocabDone:S.vocabDone,vocabIdx:S.vocabIdx})); }catch(e){} };
+
+const $=id=>document.getElementById(id);
+const LV_ORDER=["L1","L2","L3","L4"];
+const EPS = () => EPISODES.filter(e=>e.lv===S.lv);
+const curEp = () => EPS()[S.ep] || EPS()[0];
+const key=(ep,li)=>ep.id+"#"+li;
+const learned=(ep,li)=>!!S.learned[key(ep,li)];
+
+/* =========================================================
+   语音
+   ========================================================= */
+const TTS = window.speechSynthesis;
+let V={main:null,alt:null,zh:null};
+let noVoice=false;
+function pickVoices(){
+  if(window.AndroidTTS){ noVoice=false; return; }
+  if(!TTS) return;
+  const all=TTS.getVoices()||[];
+  if(!all.length) return;
+  const en=all.filter(v=>/^en[-_]/i.test(v.lang));
+  const gb=en.find(v=>/en[-_]GB/i.test(v.lang))||en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null;
+  V.main=gb; V.alt=en.find(v=>v!==gb)||gb;
+  V.zh=all.find(v=>/^zh[-_]CN/i.test(v.lang))||all.find(v=>/^zh/i.test(v.lang))||null;
+  noVoice=!V.main;
+  if(noVoice) toast("这台设备没有英文语音，换 Chrome / 豆包浏览器打开");
+}
+if(TTS){ pickVoices(); TTS.onvoiceschanged=pickVoices; setTimeout(pickVoices,300); setTimeout(pickVoices,1300); }
+else if(window.AndroidTTS){ noVoice=false; }
+else { noVoice=true; setTimeout(()=>toast("浏览器不支持朗读"),400); }
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+let ttsSeq = 0;
+window.__ttsDone = {};
+window.__nttsDone = function(id){
+  const r = window.__ttsDone[id];
+  if(r){ delete window.__ttsDone[id]; try{ r(); }catch(e){} }
+};
+
+function nativeSay(text, lang, o){
+  return new Promise(res => {
+    const id = "u" + (++ttsSeq);
+    window.__ttsDone[id] = res;
+    const lg = lang.indexOf("zh") === 0 ? "zh" : "en";
+    try{
+      window.AndroidTTS.speak(id, String(text), lg, (o.rate||S.rate), (o.pitch||1));
+    }catch(e){ delete window.__ttsDone[id]; res(); return; }
+    setTimeout(()=>{ if(window.__ttsDone[id]){ delete window.__ttsDone[id]; res(); } },
+      Math.max(5000, text.length*110/(o.rate||S.rate)+3000));
+  });
+}
+
+function say(text,lang,o){
+  o=o||{};
+  if(window.AndroidTTS && window.AndroidTTS.speak) return nativeSay(text,lang,o);
+  return new Promise(res=>{
+    if(!TTS){ res(); return; }
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang; u.rate=o.rate||S.rate; u.pitch=o.pitch||1;
+    if(lang.indexOf("zh")===0){ if(V.zh) u.voice=V.zh; }
+    else { const v=o.alt?V.alt:V.main; if(v) u.voice=v; }
+    let done=false; const fin=()=>{ if(done) return; done=true; res(); };
+    u.onend=fin; u.onerror=fin;
+    try{ TTS.resume(); TTS.speak(u); }catch(e){ fin(); return; }
+    setTimeout(fin, Math.max(4500, text.length*100/u.rate+2000));
+  });
+}
+
+/* 说话人音色：按名字稳定分配 */
+function pitchOf(name){
+  if(!name) return 1;
+  let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))%997;
+  const pool=[1,0.92,1.08,0.86,1.14];
+  return pool[h%pool.length];
+}
+
+/* =========================================================
+   播放引擎
+   ========================================================= */
+let tok=0, playing=false, waiting=false;
+
+function stopAll(){
+  tok++; playing=false; waiting=false;
+  try{ TTS && TTS.cancel(); }catch(e){}
+  try{ window.AndroidTTS && window.AndroidTTS.stop && window.AndroidTTS.stop(); }catch(e){}
+  const st=$("shadowTip"); if(st) st.classList.remove("on");
+  syncBtn();
+}
+function syncBtn(){
+  const b=$("bbBtn"); if(!b) return;
+  if(playing||waiting){ b.textContent="■"; b.classList.add("stop"); }
+  else { b.textContent="▶"; b.classList.remove("stop"); }
+}
+const shadowMs=t=>Math.min(5000,Math.max(1500,t.length*110));
+
+/* 播放一句：英文 → 中文 → 留白 → 再英文 */
+async function speakLine(ep,L,mine,opt){
+  opt=opt||{};
+  await say(L.en,"en-US",{ alt:opt.altVoice, pitch:pitchOf(L.s) });
+  if(mine!==tok) return false;
+  await wait(opt.shadow?200:400);
+  if(mine!==tok) return false;
+  if(opt.zh!==false){
+    await say(L.zh,"zh-CN",{ rate:Math.min(1.1,S.rate+0.1) });
+    if(mine!==tok) return false;
+  }
+  if(opt.shadow!==false && S.shadow){
+    waiting=true; $("shadowTip").classList.add("on"); syncBtn();
+    await wait(shadowMs(L.en)+(opt.zh!==false?400:0));
+    $("shadowTip").classList.remove("on"); waiting=false;
+    if(mine!==tok) return false;
+    await say(L.en,"en-US",{ alt:opt.altVoice, pitch:pitchOf(L.s) });
+  }
+  return true;
+}
+
+/* 剧场：整集连播 */
+async function playCinema(from){
+  if(playing||waiting){ stopAll(); return; }
+  const ep=curEp();
+  playing=true; syncBtn();
+  const mine=++tok;
+  for(let i=from||S.idx; i<ep.lines.length; i++){
+    if(mine!==tok) return;
+    S.idx=i; renderSubs();
+    $("bb1").textContent=ep.title+" · 第 "+(i+1)+" 句";
+    $("bb2").textContent=ep.lines[i].s;
+    const ok=await speakLine(ep,ep.lines[i],mine,{ shadow:false, zh:S.subs!=="en", altVoice:false });
+    if(!ok) break;
+    if(S.subs==="both") { /* 中文已读 */ }
+    await wait(520);
+    if(mine!==tok) return;
+  }
+  if(mine===tok){ playing=false; syncBtn(); $("bb1").textContent="这一集完了"; $("bb2").textContent="可以整集再听，或进精听逐句拆"; toast("这一集播完了 👏"); }
+}
+
+/* 精听：只这一句 */
+async function playStudy(){
+  if(playing||waiting){ stopAll(); return; }
+  playing=true; syncBtn();
+  const mine=++tok;
+  const ep=curEp(), L=ep.lines[S.idx];
+  $("bb1").textContent="第 "+(S.idx+1)+" / "+ep.lines.length+" 句";
+  $("bb2").textContent=L.s;
+  await speakLine(ep,L,mine,{ shadow:true, zh:true, altVoice:false });
+  if(mine!==tok) return;
+  playing=false; syncBtn();
+}
+async function playEnOnly(alt){
+  if(playing||waiting){ stopAll(); return; }
+  playing=true; syncBtn();
+  const mine=++tok;
+  const L=curEp().lines[S.idx];
+  await say(L.en,"en-US",{ alt:alt, pitch:pitchOf(L.s) });
+  if(mine===tok){ playing=false; syncBtn(); }
+}
+async function playZhOnly(){
+  if(playing||waiting){ stopAll(); return; }
+  const L=curEp().lines[S.idx];
+  await say(L.zh,"zh-CN",{ rate:1 });
+}
+
+/* 词卡朗读 */
+async function sayWord(w){ await say(w,"en-US",{ rate:0.85 }); }
+
+/* =========================================================
+   录音
+   ========================================================= */
+let rec=null, chunks=[], stream=null, recURL=null, recT=null;
+async function toggleRec(){
+  const btn=$("btnRec"); if(!btn) return;
+  if(rec && rec.state==="recording"){ rec.stop(); return; }
+  if(!navigator.mediaDevices||!window.MediaRecorder){ toast("这个浏览器不支持录音"); return; }
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ toast("先允许麦克风权限"); return; }
+  stopAll(); chunks=[];
+  rec=new MediaRecorder(stream);
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  rec.onstop=()=>{
+    clearTimeout(recT); btn.textContent="🎙 跟读录音"; btn.classList.remove("recording");
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+    if(chunks.length){
+      if(recURL) URL.revokeObjectURL(recURL);
+      recURL=URL.createObjectURL(new Blob(chunks,{type:chunks[0].type||"audio/webm"}));
+      showReplay();
+    }
+  };
+  rec.start(); btn.textContent="■ 停"; btn.classList.add("recording");
+  recT=setTimeout(()=>{ if(rec&&rec.state==="recording") rec.stop(); },20000);
+}
+function showReplay(){
+  let el=$("replay");
+  if(!el){ el=document.createElement("div"); el.id="replay";
+    el.style.cssText="margin-top:10px;display:flex;gap:8px;align-items:center;background:#131a2c;border-radius:11px;padding:9px 11px";
+    $("studyBox").appendChild(el); }
+  el.innerHTML="";
+  const a=document.createElement("span"); a.textContent="🔊"; a.style.flex="none";
+  const t=document.createElement("span"); t.textContent="你的录音，对比一下"; t.style.cssText="flex:1;font-size:12px;color:#a6b3cf";
+  const b1=document.createElement("button"); b1.textContent="放我的";
+  b1.style.cssText="padding:7px 11px;border-radius:9px;background:linear-gradient(135deg,#5b8cff,#9b6bff);color:#fff;font-size:12px;font-weight:700";
+  b1.onclick=()=>{ if(!recURL) return; new Audio(recURL).play().catch(()=>toast("播放失败")); };
+  const b2=document.createElement("button"); b2.textContent="放原句";
+  b2.style.cssText="padding:7px 11px;border-radius:9px;background:#232b46;font-size:12px;color:#cfd9ef";
+  b2.onclick=()=>playEnOnly(false);
+  el.append(a,t,b1,b2);
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function renderLevels(){
+  const box=$("levels"); box.innerHTML="";
+  const names={L1:"入门 · 2000 词",L2:"日常 · 4000 词",L3:"社交 · 6000 词",L4:"影视 · 自然速"};
+  LV_ORDER.forEach(lv=>{
+    const eps=EPISODES.filter(e=>e.lv===lv);
+    const b=document.createElement("button");
+    b.className="lv"+(lv===S.lv?" on":"");
+    b.innerHTML=lv+" <i>"+(eps.length?names[lv]:"排队中")+"</i>";
+    b.onclick=()=>{ stopAll(); S.lv=lv; S.ep=0; S.idx=0; S.mode="list"; save(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function renderTop(){
+  let tot=0, got=0;
+  EPISODES.forEach(e=>{ tot+=e.lines.length; e.lines.forEach((_,i)=>{ if(learned(e,i)) got++; }); });
+  $("topPct").textContent="已掌握 "+got+"/"+tot;
+}
+
+function render(){
+  renderLevels(); renderTop();
+  $("bar").style.display = S.mode==="list"?"none":"flex";
+  if(S.mode==="list") renderList();
+  else if(S.mode==="cinema") renderCinema();
+  else if(S.mode==="study") renderStudy();
+  else if(S.mode==="vocab") renderVocab();
+  save();
+}
+
+function renderList(){
+  const eps=EPS();
+  if(!eps.length){
+    $("main").innerHTML='<div class="note">这个级别还在做，先练下面的级别，或者留言催我加集。</div>';
+    return;
+  }
+  let h='<div class="h2">选一集，当成一集剧来听</div>';
+  eps.forEach((ep,i)=>{
+    const got=ep.lines.filter((_,j)=>learned(ep,j)).length;
+    const pct=Math.round(got/ep.lines.length*100);
+    h+='<div class="epCard" data-ep="'+i+'">'
+      +'<div class="epNo">'+ep.n+'<span>EP</span></div>'
+      +'<div class="epMid"><div class="epTitle">'+ep.title+'</div>'
+      +'<div class="epSub">'+ep.sub+'</div>'
+      +'<div class="epMeta"><span class="pill">'+ep.lines.length+' 句</span>'
+      +'<span class="pill">'+ep.cast+'</span>'
+      +'<span class="pill '+(pct===100?"done":"")+'">'+(pct===100?"已掌握":"掌握 "+pct+"%")+'</span></div>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div></div>'
+      +'<div class="epRight">'+(pct)+'%</div></div>';
+  });
+  h+='<div class="h2">这个 App 怎么用（4 年路线）</div>'
+    +'<div class="note">'
+    +'<b>第 1–2 年：先练"耳朵里的词汇量"。</b>目标是听到 4000 个高频词，脑袋里立刻出画面，不用会拼写。每天一集剧场 + 10 分钟词卡。<br><br>'
+    +'<b>第 3 年：整段对话跟读。</b>一集听三遍：第一遍纯盲听（关字幕），第二遍看英文，第三遍跟着念。跟不上的句子回精听模式拆。<br><br>'
+    +'<b>第 4 年：影视级自然语速。</b>连读、吞音、俚语，练到能听懂两个人抢话聊天。<br><br>'
+    +'<b>旅游前 3 天：只刷「救场句」和对应场景那一集。</b>'
+    +'</div>';
+  $("main").innerHTML=h;
+  Array.from($("main").querySelectorAll(".epCard")).forEach(c=>{
+    c.onclick=()=>{ stopAll(); S.ep=parseInt(c.dataset.ep); S.idx=0; S.mode="cinema"; render(); };
+  });
+}
+
+/* -------- 剧场视图 -------- */
+function renderCinema(){
+  const ep=curEp();
+  let h='<div class="cineTop"><span class="dot"></span><span>正在播</span>'
+    +'<span class="nm">'+ep.title+' · '+ep.lines.length+' 句</span></div>'
+    +'<div class="subs" id="subs"></div>'
+    +'<div class="cineCtl">'
+    +'<button class="cBtn pri" id="cPlay">▶ 整集播放</button>'
+    +'<button class="cBtn" id="cPrev">◀ 上一句</button>'
+    +'<button class="cBtn" id="cNext">下一句 ▶</button>'
+    +'<button class="cBtn" id="cStudy">逐句精听</button>'
+    +'<button class="cBtn off" id="cBack">返回选集</button>'
+    +'</div>'
+    +'<div class="cineCtl">'
+    +'<span style="font-size:11px;color:#7b86a3">字幕</span>'
+    +'<div class="seg" id="segSub"><button data-s="both" class="'+(S.subs==="both"?"on":"")+'">英+中</button>'
+    +'<button data-s="en" class="'+(S.subs==="en"?"on":"")+'">只英</button>'
+    +'<button data-s="off" class="'+(S.subs==="off"?"on":"")+'">无字幕</button></div>'
+    +'<div class="seg" id="segRate"><button data-r="0.65" class="'+(S.rate<=0.7?"on":"")+'">很慢</button>'
+    +'<button data-r="0.82" class="'+((S.rate>0.7&&S.rate<0.95)?"on":"")+'">慢</button>'
+    +'<button data-r="1" class="'+(S.rate>=0.95?"on":"")+'">正常</button></div>'
+    +'</div>';
+  $("main").innerHTML=h;
+  renderSubs();
+  $("cPlay").onclick=()=>playCinema(S.idx);
+  $("cPrev").onclick=()=>{ stopAll(); if(S.idx>0)S.idx--; renderSubs(); };
+  $("cNext").onclick=()=>{ stopAll(); if(S.idx<ep.lines.length-1)S.idx++; renderSubs(); };
+  $("cStudy").onclick=()=>{ stopAll(); S.mode="study"; render(); };
+  $("cBack").onclick=()=>{ stopAll(); S.mode="list"; render(); };
+  $("bbBtn").onclick=()=>playCinema(S.idx);
+  $("segSub").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.subs=b.dataset.s; save(); renderCinema(); };
+  $("segRate").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; S.rate=parseFloat(b.dataset.r); save(); renderCinema(); };
+}
+
+function renderSubs(){
+  const ep=curEp(), box=$("subs"); if(!box) return;
+  const i=S.idx;
+  const from=Math.max(0,i-2), to=Math.min(ep.lines.length-1,i+2);
+  let h="";
+  for(let k=from;k<=to;k++){
+    const L=ep.lines[k], c=(k===i);
+    let row='<div class="subRow'+(c?' cur':'')+'">';
+    if(S.subs!=="off"){
+      row+='<div class="subEn'+(c?' curBig':'')+'">'+L.s+"：" +L.en+'</div>';
+    }
+    if(S.subs!=="en" && S.subs!=="off"){
+      row+='<div class="subZh">'+L.zh+'</div>';
+    }
+    if(S.subs==="off" && c){
+      row+='<div class="subZh">🔒 盲听模式 · 只听不看</div>';
+    }
+    row+='</div>';
+    h+=row;
+  }
+  box.innerHTML=h;
+  $("bb1").textContent=ep.title;
+  $("bb2").textContent=ep.lines[i].s+" · 第 "+(i+1)+"/"+ep.lines.length+" 句";
+  syncBtn();
+}
+
+/* -------- 精听视图 -------- */
+function renderStudy(){
+  const ep=curEp(), L=ep.lines[S.idx], done=learned(ep,S.idx);
+  const h='<div class="card" id="studyBox">'
+    +'<div class="roleLine"><span class="role">'+L.s+'</span>'
+    +'<span class="cnt">第 '+(S.idx+1)+' / '+ep.lines.length+' 句</span></div>'
+    +'<p class="en">'+L.en+'</p><p class="zh">'+L.zh+'</p>'
+    +'<div class="shadowTip" id="shadowTip"><span class="beat"></span><span>该你了，大声重复这句（说完点停）</span></div>'
+    +'<div class="tipBox"><div class="tt">整句拆解</div><p>'+L.tip+'</p></div>'
+    +'<div class="acts">'
+    +'<button class="act pri" id="bPlay">▶ 播放这句</button>'
+    +'<button class="act" id="bEn">🔁 只英文</button>'
+    +'<button class="act" id="bZh">中文</button>'
+    +'<button class="act" id="bSlow">🐢 0.6 倍</button>'
+    +'<button class="act rec" id="btnRec">🎙 跟读录音</button>'
+    +'<button class="act ok" id="bKnow">'+(done?"✓ 已掌握":"✓ 标为掌握")+'</button>'
+    +'</div>'
+    +'<div class="navRow"><button id="bPrev">◀ 上一句</button><button id="bNext">下一句 ▶</button></div>'
+    +'<div class="navRow"><button id="bBack">返回剧场</button></div>'
+    +'</div>';
+  $("main").innerHTML=h;
+  $("bb1").textContent=ep.title;
+  $("bb2").textContent=S.idx+1+" / "+ep.lines.length+" · "+L.s;
+  $("bbBtn").onclick=playStudy;
+  $("bPlay").onclick=playStudy;
+  $("bEn").onclick=()=>playEnOnly(false);
+  $("bZh").onclick=playZhOnly;
+  $("bSlow").onclick=async()=>{ const old=S.rate; S.rate=0.6; await say(L.en,"en-US",{pitch:pitchOf(L.s)}); await wait(300); await say(L.zh,"zh-CN",{rate:1}); S.rate=old; };
+  $("btnRec").onclick=toggleRec;
+  $("bKnow").onclick=()=>{ const k=key(ep,S.idx); if(S.learned[k]) delete S.learned[k]; else S.learned[k]=1; render(); };
+  $("bPrev").onclick=()=>{ stopAll(); if(S.idx>0)S.idx--; render(); };
+  $("bNext").onclick=()=>{ stopAll(); if(S.idx<ep.lines.length-1)S.idx++; render(); };
+  $("bBack").onclick=()=>{ stopAll(); S.mode="cinema"; render(); };
+  syncBtn();
+}
+
+/* -------- 词卡 -------- */
+function renderVocab(){
+  const list=VOCAB.filter(v=>v.lv===S.lv);
+  if(!list.length){ $("main").innerHTML='<div class="note">这个级别的词卡还在做。</div>'; return; }
+  const i=Math.min(S.vocabIdx, list.length-1);
+  const item=list[i];
+  if(!item) return;
+  const others=list.filter((_,k)=>k!==i);
+  const picks=[];
+  for(let s=0; picks.length<3 && s<60; s++){
+    const c=others[(i*7+s*5+3)%others.length];
+    if(c && !picks.includes(c) && c.zh!==item.zh) picks.push(c);
+  }
+  let opts=[item.zh].concat(picks.map(p=>p.zh));
+  let seed=i*37+11;
+  for(let k=opts.length-1;k>0;k--){ seed=(seed*1103515245+12345)%2147483647; const j=seed%(k+1); const tmp=opts[k]; opts[k]=opts[j]; opts[j]=tmp; }
+  const right=opts.indexOf(item.zh);
+  let h='<div class="vTop"><div class="vNum">词卡 '+(i+1)+' / '+list.length+'</div>'
+    +'<button class="cBtn off" id="vBack" style="margin-left:auto">返回</button></div>'
+    +'<div class="wordBox"><div class="word">'+item.w+'</div><div class="ph">'+item.ph+'</div>'
+    +'<div style="margin-top:14px;display:flex;gap:8px;justify-content:center">'
+    +'<button class="cBtn pri" id="vPlay">🔊 听发音</button>'
+    +'<button class="cBtn" id="vSlow">🐢 慢速</button></div></div>'
+    +'<div class="opts" id="opts">';
+  opts.forEach((t,k)=>{ h+='<button class="opt" data-k="'+k+'">'+t+'</button>'; });
+  h+='</div><div class="navRow"><button id="vNext">下一个词 ▶</button></div>'
+    +'<div class="h2">怎么练</div><div class="note">先只听发音，懂画面就过；听不出再猜选项。一天 20 个词，一个月 600 个。你要的是<b>听到就懂</b>，不是会拼。</div>';
+  $("main").innerHTML=h;
+  $("bar").style.display="none";
+  $("vBack").onclick=()=>{ S.mode="list"; render(); };
+  $("vPlay").onclick=()=>sayWord(item.w);
+  $("vSlow").onclick=()=>say(item.w,"en-US",{rate:0.6});
+  setTimeout(()=>sayWord(item.w),300);
+  $("opts").onclick=e=>{
+    const b=e.target.closest(".opt"); if(!b) return;
+    const k=parseInt(b.dataset.k);
+    Array.from($("opts").children).forEach((x,idx)=>{ if(idx===right) x.classList.add("right"); });
+    if(k!==right) b.classList.add("wrong");
+    else { S.vocabDone[item.w]=1; save(); toast("对了 ✓"); }
+    setTimeout(()=>{ if(k===right){ nextVocab(list.length); } },700);
+  };
+  $("vNext").onclick=()=>nextVocab(list.length);
+}
+function nextVocab(n){
+  S.vocabIdx=(S.vocabIdx+1)%n; save(); render();
+}
+
+/* 全局 */
+document.addEventListener("keydown",e=>{
+  if(S.mode==="list"||S.mode==="vocab") return;
+  if(e.code==="Space"){ e.preventDefault(); S.mode==="cinema"?playCinema(S.idx):playStudy(); }
+  if(e.key==="ArrowRight"){ stopAll(); if(S.idx<curEp().lines.length-1){S.idx++; S.mode==="cinema"?renderSubs():render();} }
+  if(e.key==="ArrowLeft"){ stopAll(); if(S.idx>0){S.idx--; S.mode==="cinema"?renderSubs():render();} }
+});
+
+render();
+</script>
+</body>
+</html>
