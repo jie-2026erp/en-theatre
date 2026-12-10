@@ -5,6 +5,8 @@
 
     <application
         android:label="英语剧场"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false">
