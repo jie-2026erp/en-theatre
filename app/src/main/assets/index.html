@@ -111,6 +111,26 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .roadRow .d{color:#a6b3cf}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(10px);background:rgba(30,38,60,.96);color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;z-index:70;opacity:0;pointer-events:none;transition:.22s;max-width:86vw;text-align:center;border:1px solid #3a476b}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 无声提示条 */
+.banner{display:none;margin:8px 16px 0;background:#2a1f12;border:1px solid #6b4b1f;border-radius:12px;padding:11px 13px;font-size:12px;color:#f6dcae;line-height:1.7}
+.banner.on{display:block}
+.banner .bt{font-size:12px;font-weight:700;color:#ffcf7a;margin-bottom:4px}
+.banner ol{margin:4px 0 8px;padding-left:18px}
+.banner li{margin-bottom:2px}
+.banner button{padding:6px 11px;border-radius:8px;background:#4a3616;color:#ffd89a;font-size:12px;font-weight:600;margin-right:6px}
+.mask2{position:fixed;inset:0;background:rgba(8,10,18,.74);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.mask2.on{display:flex}
+.panel2{width:100%;max-width:760px;background:#161c2e;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto;border-top:1px solid #2a3350}
+.panel2 h3{margin:0 0 3px;font-size:15px}
+.panel2 .sub{font-size:11.5px;color:var(--sub);margin-bottom:12px}
+.kv{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #1d2438;font-size:12.5px}
+.kv span:first-child{width:96px;flex:none;color:#8b98b6}
+.kv span:last-child{flex:1;color:#dfe7f8;word-break:break-all}
+.panel2 .acts2{display:flex;gap:8px;margin-top:14px}
+.panel2 .acts2 button{flex:1;padding:11px;border-radius:10px;background:#232b46;font-size:13px;font-weight:600;color:#cfd9ef}
+.panel2 .acts2 button.pri{background:linear-gradient(135deg,#5b8cff,#9b6bff);color:#fff}
+
 .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(18,23,40,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
 .bbMid{flex:1;min-width:0}
 .bb1{font-size:12px;font-weight:700}
@@ -133,7 +153,24 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   <div class="levels" id="levels"></div>
 </header>
 
+<div class="banner" id="vBanner">
+  <div class="bt">这台设备刚才没发出声音，多半是「没有英文语音」</div>
+  <ol>
+    <li><b>安卓</b>：设置 → 更多/系统设置 → 语言与输入法 → <b>文字转语音（TTS）</b> → 选一个引擎 → 点「安装语音数据」，选<b>英语（美国/英国）</b>。</li>
+    <li><b>苹果</b>：设置 → 辅助功能 → <b>朗读内容</b> → 打开「朗读屏幕」，语言里加英语。</li>
+    <li>手机音量/静音键、以及是否插着耳机也顺手看一眼。</li>
+    <li>实在没有引擎：直接用 Chrome 打开网页版，效果一样。</li>
+  </ol>
+  <button id="bRecheck">重新检测</button>
+  <button id="bDiag">详细自检</button>
+</div>
+
 <main class="wrap" id="main"></main>
+
+<div class="mask2" id="mask2">
+  <div class="panel2" id="panel2"></div>
+</div>
+
 
 <div class="bottombar" id="bar" style="display:none">
   <div class="bbMid">
@@ -456,7 +493,7 @@ function pickVoices(){
   V.main=gb; V.alt=en.find(v=>v!==gb)||gb;
   V.zh=all.find(v=>/^zh[-_]CN/i.test(v.lang))||all.find(v=>/^zh/i.test(v.lang))||null;
   noVoice=!V.main;
-  if(noVoice) toast("这台设备没有英文语音，换 Chrome / 豆包浏览器打开");
+  if(noVoice){ showBanner(); }
 }
 if(TTS){ pickVoices(); TTS.onvoiceschanged=pickVoices; setTimeout(pickVoices,300); setTimeout(pickVoices,1300); }
 else if(window.AndroidTTS){ noVoice=false; }
@@ -469,9 +506,8 @@ let ttsFail = 0;
 window.__ttsDone = {};
 window.__ttsFail = function(){
   ttsFail++;
-  if(ttsFail === 3){
-    toast("手机里没找到能读英文的语音引擎，去设置里装一个「文字转语音」再回来");
-  }
+  if(ttsFail === 2) showBanner();
+  if(ttsFail === 1) toast("手机的语音引擎没就绪，正在重试…");
 };
 window.__nttsDone = function(id){
   const r = window.__ttsDone[id];
@@ -479,19 +515,29 @@ window.__nttsDone = function(id){
 };
 
 function nativeSay(text, lang, o){
+  o = o || {};
+  const id = "u" + (++ttsSeq);
   return new Promise(res => {
-    const id = "u" + (++ttsSeq);
-    window.__ttsDone[id] = res;
-    const lg = lang.indexOf("zh") === 0 ? "zh" : "en";
-    try{
-      window.AndroidTTS.speak(id, String(text), lg, (o.rate||S.rate), (o.pitch||1));
-    }catch(e){ delete window.__ttsDone[id]; res(); return; }
-    setTimeout(()=>{ if(window.__ttsDone[id]){ delete window.__ttsDone[id]; res(); } },
-      Math.max(5000, text.length*110/(o.rate||S.rate)+3000));
+    const doSpeak = () => {
+      window.__ttsDone[id] = res;
+      const lg = lang.indexOf("zh") === 0 ? "zh" : "en";
+      try{
+        window.AndroidTTS.speak(id, String(text), lg, (o.rate||S.rate), (o.pitch||1));
+      }catch(e){ delete window.__ttsDone[id]; res(); return; }
+      setTimeout(()=>{ if(window.__ttsDone[id]){ delete window.__ttsDone[id]; res(); } },
+        Math.max(5000, text.length*110/(o.rate||S.rate)+3000));
+    };
+    const tryReady = (left) => {
+      let ready = true;
+      try{ if(window.AndroidTTS.isReady) ready = window.AndroidTTS.isReady(); }catch(e){ ready = true; }
+      if(ready || left <= 0){ doSpeak(); return; }
+      setTimeout(()=>tryReady(left - 1), 250);
+    };
+    tryReady(12);
   });
 }
 
-function say(text,lang,o){
+function sayRaw(text,lang,o){
   o=o||{};
   if(window.AndroidTTS && window.AndroidTTS.speak) return nativeSay(text,lang,o);
   return new Promise(res=>{
@@ -506,6 +552,22 @@ function say(text,lang,o){
     setTimeout(fin, Math.max(4500, text.length*100/u.rate+2000));
   });
 }
+
+/* 包一层：检测「瞬间就结束」= 根本没出声 */
+let softFail = 0;
+async function say(text,lang,o){
+  const t0 = Date.now();
+  const r = await sayRaw(text,lang,o);
+  const dt = Date.now() - t0;
+  if(dt < 300 && String(text).length > 6){
+    softFail++;
+    if(softFail >= 2) showBanner();
+  }
+  return r;
+}
+
+function showBanner(){ const b=$("vBanner"); if(b) b.classList.add("on"); }
+function hideBanner(){ const b=$("vBanner"); if(b) b.classList.remove("on"); }
 
 /* 说话人音色：按名字稳定分配 */
 function pitchOf(name){
@@ -861,6 +923,54 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowRight"){ stopAll(); if(S.idx<curEp().lines.length-1){S.idx++; S.mode==="cinema"?renderSubs():render();} }
   if(e.key==="ArrowLeft"){ stopAll(); if(S.idx>0){S.idx--; S.mode==="cinema"?renderSubs():render();} }
 });
+
+/* ===== 声音自检 ===== */
+function openDiag(){
+  const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+  const en = voices.filter(v => /^en/i.test(v.lang));
+  const zh = voices.filter(v => /^zh/i.test(v.lang));
+  const native = !!(window.AndroidTTS && window.AndroidTTS.speak);
+  let h = '<h3>声音自检</h3><div class="sub">看下面几行就知道为什么没声音，再用测试按钮确认</div>';
+  h += '<div class="kv"><span>运行方式</span><span>' + (native ? 'APP 内 · 用手机系统语音引擎朗读' : '浏览器 · 用网页语音') + '</span></div>';
+  h += '<div class="kv"><span>网页语音</span><span>' + (window.speechSynthesis ? '支持' : '不支持（这个浏览器读不出声）') + '</span></div>';
+  h += '<div class="kv"><span>英文语音</span><span>' + (en.length ? en.slice(0,4).map(v => v.name + '（' + v.lang + '）').join('、') : (native ? '由手机系统提供，APP 内读不到列表' : '一个都没有 ← 这就是没声音的原因')) + '</span></div>';
+  h += '<div class="kv"><span>中文语音</span><span>' + (zh.length ? zh[0].name + '（' + zh[0].lang + '）' : (native ? '由手机系统提供' : '没有')) + '</span></div>';
+  h += '<div class="kv"><span>测试说明</span><span>先按音量键把「媒体音量」调大，再点下面按钮</span></div>';
+  h += '<div class="acts2"><button id="dEn">🔊 播英文</button><button id="dZh">🀄 播中文</button></div>';
+  h += '<div class="acts2"><button class="pri" id="dClose">知道了</button></div>';
+  $("panel2").innerHTML = h;
+  $("mask2").classList.add("on");
+  $("dClose").onclick = () => $("mask2").classList.remove("on");
+  $("dEn").onclick = () => say("Hello. This is a voice test. Can you hear me?", "en-US", { rate: 0.9 });
+  $("dZh").onclick = () => say("这是一次语音测试，能听到我吗？", "zh-CN", { rate: 1 });
+}
+$("mask2").onclick = e => { if(e.target.id === "mask2") $("mask2").classList.remove("on"); };
+
+$("bDiag").onclick = openDiag;
+$("bRecheck").onclick = () => {
+  if(window.AndroidTTS && window.AndroidTTS.speak){
+    hideBanner();
+    toast("APP 用的是手机系统语音，装完语音包请完全退出 APP 再打开");
+    return;
+  }
+  pickVoices();
+  if(!noVoice){ hideBanner(); toast("检测到英文语音了，再点播放试试 ✓"); }
+  else { showBanner(); toast("还是没检测到英文语音"); }
+};
+
+/* 第一次触摸先解锁音频，安卓和苹果都更稳 */
+document.addEventListener("pointerdown", function unlockSpeech(){
+  try{
+    if(TTS){
+      TTS.resume();
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0.01; u.rate = 1.6;
+      if(V.main) u.voice = V.main;
+      TTS.speak(u);
+    }
+  }catch(e){}
+  document.removeEventListener("pointerdown", unlockSpeech);
+}, { once: true });
 
 render();
 </script>

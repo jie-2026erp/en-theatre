@@ -88,6 +88,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean isReady() {
+            return ttsReady;
+        }
+
+        @JavascriptInterface
         public void stop() {
             runOnUiThread(() -> { if (tts != null) tts.stop(); });
         }
