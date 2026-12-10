@@ -154,12 +154,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 </header>
 
 <div class="banner" id="vBanner">
-  <div class="bt">这台设备刚才没发出声音，多半是「没有英文语音」</div>
+  <div class="bt">这一集还没有内置真人语音，只能用手机的语音引擎</div>
   <ol>
-    <li><b>安卓</b>：设置 → 更多/系统设置 → 语言与输入法 → <b>文字转语音（TTS）</b> → 选一个引擎 → 点「安装语音数据」，选<b>英语（美国/英国）</b>。</li>
-    <li><b>苹果</b>：设置 → 辅助功能 → <b>朗读内容</b> → 打开「朗读屏幕」，语言里加英语。</li>
-    <li>手机音量/静音键、以及是否插着耳机也顺手看一眼。</li>
-    <li>实在没有引擎：直接用 Chrome 打开网页版，效果一样。</li>
+    <li><b>第 1 集「落地里斯本」已经灌好真人语音</b>（英文女声/男声 + 中文），那集一定有声音，可以先听那集。</li>
+    <li><b>安卓</b>：设置 → 语言与输入法 → <b>文字转语音（TTS）</b> → 装语音数据，加<b>英语</b>。</li>
+    <li><b>苹果</b>：设置 → 辅助功能 → <b>朗读内容</b>，语言里加英语。</li>
   </ol>
   <button id="bRecheck">重新检测</button>
   <button id="bDiag">详细自检</button>
@@ -499,6 +498,43 @@ if(TTS){ pickVoices(); TTS.onvoiceschanged=pickVoices; setTimeout(pickVoices,300
 else if(window.AndroidTTS){ noVoice=false; }
 else { noVoice=true; setTimeout(()=>toast("浏览器不支持朗读"),400); }
 
+/* ===== 预先灌好的真人语音（第 1 集·25 句，每句英文一段 + 中文一段） ===== */
+const AUDIO = {"l1e1":[["https://aka.doubaocdn.com/s/4H8CVHdrZL","https://aka.doubaocdn.com/s/Tu1KUOjR8J"],["https://aka.doubaocdn.com/s/p17QY2D2Ya","https://aka.doubaocdn.com/s/APTDj8BtBv"],["https://aka.doubaocdn.com/s/hz5iwUUE6g","https://aka.doubaocdn.com/s/yaCV2B47ru"],["https://aka.doubaocdn.com/s/PFfdN003CT","https://aka.doubaocdn.com/s/adVZ7XAfPU"],["https://aka.doubaocdn.com/s/o03z4EGcwN","https://aka.doubaocdn.com/s/G28gm3NcsP"],["https://aka.doubaocdn.com/s/gVdxELEojA","https://aka.doubaocdn.com/s/iB2MuvYoxq"],["https://aka.doubaocdn.com/s/VlVaelvEYq","https://aka.doubaocdn.com/s/4yeRufdNLL"],["https://aka.doubaocdn.com/s/QHQ4YR9Qrl","https://aka.doubaocdn.com/s/iKzq7YIMtL"],["https://aka.doubaocdn.com/s/zmuSD3UGUB","https://aka.doubaocdn.com/s/falHnPe6nB"],["https://aka.doubaocdn.com/s/tStFhf4exO","https://aka.doubaocdn.com/s/OLjUtkkqIW"],["https://aka.doubaocdn.com/s/7OkzR4x5pm","https://aka.doubaocdn.com/s/XyXYQPgKqC"],["https://aka.doubaocdn.com/s/mLd5cJQBCA","https://aka.doubaocdn.com/s/sosYWIzHqH"],["https://aka.doubaocdn.com/s/Y8GUJyX7nU","https://aka.doubaocdn.com/s/kfcSd2UzAq"],["https://aka.doubaocdn.com/s/rhOHyOhmAu","https://aka.doubaocdn.com/s/VuNfUUmuFQ"],["https://aka.doubaocdn.com/s/d77PjtVJHr","https://aka.doubaocdn.com/s/UXspawi1XK"],["https://aka.doubaocdn.com/s/GEPLcHD97N","https://aka.doubaocdn.com/s/b9O2aqma24"],["https://aka.doubaocdn.com/s/mIlA6O80RD","https://aka.doubaocdn.com/s/fnJOBaRcMn"],["https://aka.doubaocdn.com/s/iZBoCngjfc","https://aka.doubaocdn.com/s/xJRcVACA4p"],["https://aka.doubaocdn.com/s/3KUB79t84z","https://aka.doubaocdn.com/s/A1rpv7YDBt"],["https://aka.doubaocdn.com/s/MpqwyZ1baj","https://aka.doubaocdn.com/s/YOt9Ux5VsO"],["https://aka.doubaocdn.com/s/dIiWqKPAy9","https://aka.doubaocdn.com/s/FFUFrxyGNQ"],["https://aka.doubaocdn.com/s/PX4KmsaKel","https://aka.doubaocdn.com/s/03Kdwuqf2X"],["https://aka.doubaocdn.com/s/oXTlzpVKl3","https://aka.doubaocdn.com/s/5PsQVfXUCu"],["https://aka.doubaocdn.com/s/eXYyyFBH62","https://aka.doubaocdn.com/s/2cwaQ3gkX1"],["https://aka.doubaocdn.com/s/rcCNIYVDYU","https://aka.doubaocdn.com/s/4UPJ2r5B3O"]]};
+const IS_LOCAL = location.protocol === "file:";
+function clipURL(epId, i, lang){
+  const name = epId + "/" + ("00" + i).slice(-3) + "_" + lang + ".mp3";
+  if(IS_LOCAL) return "audio/" + name;
+  const row = (AUDIO[epId] || [])[i - 1];
+  return row ? row[lang === "zh" ? 1 : 0] : null;
+}
+let curAudio = null, lastDur = 0, audioBroken = 0;
+function playClip(url, rate){
+  return new Promise(res => {
+    if(!url){ res(0); return; }
+    let a;
+    try{
+      a = new Audio();
+      a.src = url;
+      a.playbackRate = (rate && rate > 0.4) ? rate : 1;
+      a.__stop = () => { try{ a.pause(); }catch(e){} };
+      curAudio = a;
+      let done = false;
+      const fin = (ok) => {
+        if(done) return; done = true;
+        try{ a.pause(); }catch(e){}
+        if(curAudio === a) curAudio = null;
+        if(!ok){ audioBroken++; if(audioBroken >= 2) toast("语音文件没加载出来，检查网络后再点播放"); }
+        res(ok ? (isNaN(a.duration) ? 0 : a.duration) : 0);
+      };
+      a.onended = () => fin(true);
+      a.onerror = () => fin(false);
+      const p = a.play();
+      if(p && p.catch) p.catch(() => fin(false));
+      setTimeout(() => { if(!done) fin(true); }, 60000);
+    }catch(e){ res(0); }
+  });
+}
+
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 let ttsSeq = 0;
@@ -584,6 +620,7 @@ let tok=0, playing=false, waiting=false;
 
 function stopAll(){
   tok++; playing=false; waiting=false;
+  try{ if(curAudio && curAudio.__stop) curAudio.__stop(); curAudio=null; }catch(e){}
   try{ TTS && TTS.cancel(); }catch(e){}
   try{ window.AndroidTTS && window.AndroidTTS.stop && window.AndroidTTS.stop(); }catch(e){}
   const st=$("shadowTip"); if(st) st.classList.remove("on");
@@ -599,6 +636,27 @@ const shadowMs=t=>Math.min(5000,Math.max(1500,t.length*110));
 /* 播放一句：英文 → 中文 → 留白 → 再英文 */
 async function speakLine(ep,L,mine,opt){
   opt=opt||{};
+  const idx = ep.lines.indexOf(L) + 1;
+  const en = clipURL(ep.id, idx, "en");
+  const zh = clipURL(ep.id, idx, "zh");
+  if(en){
+    lastDur = await playClip(en, S.rate);
+    if(mine!==tok) return false;
+    if(opt.zh!==false && zh){
+      await wait(320);
+      if(mine!==tok) return false;
+      await playClip(zh, S.rate);
+      if(mine!==tok) return false;
+    }
+    if(opt.shadow!==false && S.shadow){
+      waiting=true; $("shadowTip").classList.add("on"); syncBtn();
+      await wait((lastDur ? lastDur*1000 : shadowMs(L.en)) + 500);
+      $("shadowTip").classList.remove("on"); waiting=false;
+      if(mine!==tok) return false;
+      await playClip(en, S.rate);
+    }
+    return true;
+  }
   await say(L.en,"en-US",{ alt:opt.altVoice, pitch:pitchOf(L.s) });
   if(mine!==tok) return false;
   await wait(opt.shadow?200:400);
@@ -621,6 +679,7 @@ async function speakLine(ep,L,mine,opt){
 async function playCinema(from){
   if(playing||waiting){ stopAll(); return; }
   const ep=curEp();
+  if(!AUDIO[ep.id]) toast("这一集还没灌真人语音，先用手机语音引擎读；第 1 集已经有真人语音了");
   playing=true; syncBtn();
   const mine=++tok;
   for(let i=from||S.idx; i<ep.lines.length; i++){
@@ -653,13 +712,17 @@ async function playEnOnly(alt){
   if(playing||waiting){ stopAll(); return; }
   playing=true; syncBtn();
   const mine=++tok;
-  const L=curEp().lines[S.idx];
-  await say(L.en,"en-US",{ alt:alt, pitch:pitchOf(L.s) });
+  const ep=curEp(), L=ep.lines[S.idx];
+  const url=clipURL(ep.id,S.idx+1,"en");
+  if(url) await playClip(url,S.rate);
+  else await say(L.en,"en-US",{ alt:alt, pitch:pitchOf(L.s) });
   if(mine===tok){ playing=false; syncBtn(); }
 }
 async function playZhOnly(){
   if(playing||waiting){ stopAll(); return; }
-  const L=curEp().lines[S.idx];
+  const ep=curEp(), L=ep.lines[S.idx];
+  const url=clipURL(ep.id,S.idx+1,"zh");
+  if(url){ await playClip(url,S.rate); return; }
   await say(L.zh,"zh-CN",{ rate:1 });
 }
 
