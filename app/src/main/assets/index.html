@@ -465,7 +465,14 @@ else { noVoice=true; setTimeout(()=>toast("浏览器不支持朗读"),400); }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 let ttsSeq = 0;
+let ttsFail = 0;
 window.__ttsDone = {};
+window.__ttsFail = function(){
+  ttsFail++;
+  if(ttsFail === 3){
+    toast("手机里没找到能读英文的语音引擎，去设置里装一个「文字转语音」再回来");
+  }
+};
 window.__nttsDone = function(id){
   const r = window.__ttsDone[id];
   if(r){ delete window.__ttsDone[id]; try{ r(); }catch(e){} }
