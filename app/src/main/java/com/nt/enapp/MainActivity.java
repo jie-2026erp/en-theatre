@@ -58,11 +58,23 @@ public class MainActivity extends Activity {
                           final float rate, final float pitch) {
             runOnUiThread(() -> {
                 if (!ttsReady || tts == null) {
-                    done(id);
+                    fail(id);
                     return;
                 }
-                Locale loc = lang != null && lang.startsWith("zh")
-                        ? Locale.SIMPLIFIED_CHINESE : Locale.US;
+                Locale loc;
+                if (lang != null && lang.startsWith("zh")) {
+                    loc = Locale.SIMPLIFIED_CHINESE;
+                    if (tts.isLanguageAvailable(loc) < 0) loc = Locale.CHINESE;
+                    if (tts.isLanguageAvailable(loc) < 0) loc = Locale.getDefault();
+                } else {
+                    loc = Locale.US;
+                    if (tts.isLanguageAvailable(loc) < 0) loc = Locale.UK;
+                    if (tts.isLanguageAvailable(loc) < 0) loc = Locale.ENGLISH;
+                }
+                if (tts.isLanguageAvailable(loc) < 0) {
+                    fail(id);
+                    return;
+                }
                 tts.setLanguage(loc);
                 tts.setSpeechRate(rate <= 0f ? 0.9f : rate);
                 tts.setPitch(pitch <= 0f ? 1f : pitch);
@@ -79,6 +91,14 @@ public class MainActivity extends Activity {
         public void stop() {
             runOnUiThread(() -> { if (tts != null) tts.stop(); });
         }
+    }
+
+    private void fail(final String id) {
+        runOnUiThread(() -> {
+            try { web.evaluateJavascript("window.__ttsFail && window.__ttsFail()", null); }
+            catch (Exception ignored) { }
+        });
+        done(id);
     }
 
     private void done(final String id) {
